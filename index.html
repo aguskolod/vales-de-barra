@@ -128,7 +128,7 @@ button:hover{border-color:var(--mu)}
 
 <script>
 {
-const FONT='"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif',TFONT='Barlow,Arial,sans-serif';
+const FONT='Barlow,Arial,sans-serif',TFONT='Barlow,Arial,sans-serif';
 const PAPERS={a4:[210,297],letter:[215.9,279.4],legal:[215.9,355.6]};
 const VW=91,VH=128,MIN_M=6,GAP=3,INK='#141414';
 const SECS=[
@@ -184,24 +184,30 @@ function drawFront(c,x,y,k,num){
   // tabla
   const top=py+th,units=SECS.reduce((a,[,it],i)=>a+(i?1:1.45)+it.length,0),rh=(pb-top)/units;
   const cw=pw*.17,nw=pw-cw*2,bs=rh*.58,lw=m(.22);
+  // un solo tamaño para todas las bebidas: el renglón más largo llena su columna, como en el original
+  const lim=nw-rh*.45;let IS=rh*.86;c.font=`600 ${IS}px ${FONT}`;
+  const mw=Math.max(...SECS.flatMap(([,it])=>it.filter(t=>!t.includes('(')).map(t=>c.measureText(t).width)));
+  if(mw>lim)IS*=lim/mw;
   let yy=top;c.textBaseline='middle';
   SECS.forEach(([name,items],si)=>{
     const hh=si?rh:rh*1.45;
     c.fillStyle=DARK;c.fillRect(px,yy,pw,hh);
-    c.fillStyle=HT;c.textAlign='left';fitFont(c,name,700,rh*.78,(si?pw:nw)-rh*.5);c.fillText(name,px+rh*.25,yy+hh*.53);
+    c.fillStyle=HT;c.textAlign='left';fitFont(c,name,700,rh*.86,(si?pw:nw)-rh*.5);c.fillText(name,px+rh*.25,yy+hh*.53);
     if(!si){
       c.strokeStyle=S.light?INK:'rgba(255,255,255,.8)';c.lineWidth=lw;c.textAlign='center';
       COLS.forEach(([a,b],ci)=>{const cx=px+nw+ci*cw;line(c,cx,yy,cx,yy+hh);
-        fitFont(c,a,700,rh*.62,cw*.9);c.fillText(a,cx+cw/2,yy+hh*.31);
-        fitFont(c,b,700,rh*.62,cw*.9);c.fillText(b,cx+cw/2,yy+hh*.71)});
+        fitFont(c,a,600,rh*.72,cw*.9);c.fillText(a,cx+cw/2,yy+hh*.31);
+        fitFont(c,b,600,rh*.72,cw*.9);c.fillText(b,cx+cw/2,yy+hh*.71)});
     }
     yy+=hh;const y0=yy;
     items.forEach(t=>{
       c.fillStyle=INK;c.textAlign='left';
-      const i=t.indexOf('('),s=rh*.74,tx=px+rh*.25,ty=yy+rh*.55;
+      const i=t.indexOf('('),tx=px+rh*.25,ty=yy+rh*.55;let s=IS;
       if(i>0){const a=t.slice(0,i).trimEnd(),b=t.slice(i);
-        c.font=`600 ${s}px ${FONT}`;c.fillText(a,tx,ty);const aw=c.measureText(a).width;
-        c.font=`500 ${s*.7}px ${FONT}`;c.fillText(b,tx+aw+s*.22,ty+s*.06);
+        c.font=`600 ${s}px ${FONT}`;let aw=c.measureText(a).width;c.font=`500 ${s*.68}px ${FONT}`;const bw=c.measureText(b).width;
+        if(aw+s*.2+bw>lim)s*=lim/(aw+s*.2+bw);
+        c.font=`600 ${s}px ${FONT}`;c.fillText(a,tx,ty);aw=c.measureText(a).width;
+        c.font=`500 ${s*.68}px ${FONT}`;c.fillText(b,tx+aw+s*.2,ty+s*.06);
       }else{fitFont(c,t,600,s,nw-rh*.45);c.fillText(t,tx,ty)}
       COLS.forEach((_,ci)=>{c.strokeStyle=INK;c.lineWidth=m(.28);c.strokeRect(px+nw+ci*cw+(cw-bs)/2,yy+(rh-bs)/2,bs,bs)});
       yy+=rh;c.strokeStyle=INK;c.lineWidth=lw;line(c,px,yy,px+pw,yy);
