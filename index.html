@@ -71,6 +71,7 @@ button:hover{border-color:var(--mu)}
           <option value="letter">Carta</option>
         </select>
       </label>
+      <label><span class="lt">Intensidad del gris <b id="o-gray"></b></span><input id="gray" type="range" min="15" max="100"></label>
       <button id="nextBtn" type="button" class="hide"></button>
       <p class="note">Cada vale mide 9,1 × 12,8 cm.</p>
     </section>
@@ -129,7 +130,7 @@ button:hover{border-color:var(--mu)}
 {
 const FONT='"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif',TFONT='Barlow,Arial,sans-serif';
 const PAPERS={a4:[210,297],letter:[215.9,279.4],legal:[215.9,355.6]};
-const VW=91,VH=128,MIN_M=6,GAP=3,DARK='#2b3533',INK='#141414';
+const VW=91,VH=128,MIN_M=6,GAP=3,INK='#141414';
 const SECS=[
   ['TRAGOS / CON ALCOHOL',['Fernet con coca','Vodka con Speed','Gin con tónica','Gancia con Sprite','Campari con jugo de naranja','Vino tinto','Cerveza','Vino con pomelo']],
   ['SIN ALCOHOL',['Sprite','Fanta','Coca-Cola','Coca Zero','Fanta Zero','Sprite Zero','Heineken lata','Gancia lata','Agua saborizada (Naranja / Limonada)','Agua']],
@@ -137,7 +138,7 @@ const SECS=[
 ];
 const COLS=[['½','LITRO'],['1','LITRO']];
 const KEY='valesBarra.v2',IKEY='valesBarra.v2.img',NKEY='valesBarra.next';
-const DEF={start:1,end:40,paper:'a4',mode:'duplex',img:{op:100,size:80,x:50,y:50,rot:0}};
+const DEF={gray:55,start:1,end:40,paper:'a4',mode:'duplex',img:{op:100,size:80,x:50,y:50,rot:0}};
 const NOIMG='Fondo blanco, sin bordes. Si no ponés imagen, el dorso queda en blanco.';
 const $=s=>document.querySelector(s);
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -145,6 +146,8 @@ let st=structuredClone(DEF),src='',img=null,side='front',pg=0;
 try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');Object.assign(st,o);if(o.end==null&&o.count!=null)st.end=(+o.start|0)+(+o.count|0)-1;delete st.count;st.img=Object.assign(structuredClone(DEF.img),o.img||{})}catch(e){}
 try{src=localStorage.getItem(IKEY)||''}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+// gris de franjas y encabezados: 100 = casi negro, más bajo = más clarito
+const shade=()=>{const t=(100-clamp(+st.gray||55,15,100))/100*.8,mix=v=>Math.round(v+(255-v)*t);return {fill:`rgb(${mix(43)},${mix(53)},${mix(51)})`,light:mix(48)>150}};
 const fmt=n=>String(n).padStart(6,'0');
 const count=()=>clamp(Math.floor((+st.end||0)-(+st.start||0)+1),0,5000);
 
@@ -163,7 +166,7 @@ function fitFont(c,t,wt,s,maxW,f=FONT){
 }
 function line(c,a,b,x,y){c.beginPath();c.moveTo(a,b);c.lineTo(x,y);c.stroke()}
 function drawFront(c,x,y,k,num){
-  const W=VW*k,H=VH*k,m=v=>v*k;
+  const W=VW*k,H=VH*k,m=v=>v*k,S=shade(),DARK=S.fill,HT=S.light?INK:'#fff';
   c.save();c.translate(x,y);
   c.fillStyle='#fff';c.fillRect(0,0,W,H);
   // franjas oscuras arriba (3,2 mm) y abajo (5,5 mm), de punta a punta, como en la foto
@@ -185,9 +188,9 @@ function drawFront(c,x,y,k,num){
   SECS.forEach(([name,items],si)=>{
     const hh=si?rh:rh*1.45;
     c.fillStyle=DARK;c.fillRect(px,yy,pw,hh);
-    c.fillStyle='#fff';c.textAlign='left';fitFont(c,name,700,rh*.78,(si?pw:nw)-rh*.5);c.fillText(name,px+rh*.25,yy+hh*.53);
+    c.fillStyle=HT;c.textAlign='left';fitFont(c,name,700,rh*.78,(si?pw:nw)-rh*.5);c.fillText(name,px+rh*.25,yy+hh*.53);
     if(!si){
-      c.strokeStyle='rgba(255,255,255,.8)';c.lineWidth=lw;c.textAlign='center';
+      c.strokeStyle=S.light?INK:'rgba(255,255,255,.8)';c.lineWidth=lw;c.textAlign='center';
       COLS.forEach(([a,b],ci)=>{const cx=px+nw+ci*cw;line(c,cx,yy,cx,yy+hh);
         fitFont(c,a,700,rh*.62,cw*.9);c.fillText(a,cx+cw/2,yy+hh*.31);
         fitFont(c,b,700,rh*.62,cw*.9);c.fillText(b,cx+cw/2,yy+hh*.71)});
@@ -255,6 +258,7 @@ function draw(){
   let nx=null;try{nx=localStorage.getItem(NKEY)}catch(e){}
   const nb=$('#nextBtn');nb.classList.toggle('hide',nx===null||+nx===s);
   if(nx!==null){nb.textContent=`Seguir desde el Nº ${fmt(+nx)}`;nb.dataset.n=nx}
+  $('#gray').value=st.gray;$('#o-gray').textContent=st.gray+'%';
   const I=st.img;
   [['op','%'],['size','%'],['x','%'],['y','%'],['rot','°']].forEach(([f,u])=>{$('#'+f).value=I[f];$('#o-'+f).textContent=I[f]+u});
   $('#ctl').classList.toggle('hide',!img);$('#thumb').classList.toggle('hide',!src);
@@ -265,6 +269,7 @@ function draw(){
 new ResizeObserver(schedule).observe(wrap);
 
 /* ---------- controles ---------- */
+$('#gray').oninput=e=>{st.gray=+e.target.value;side='front';changed()};
 $('#start').value=st.start;$('#end').value=st.end;$('#paper').value=st.paper;$('#mode').value=st.mode;
 const changed=()=>{save();schedule()};
 $('#start').oninput=e=>{const n=+e.target.value||0,c=count();st.start=n;if(c>0&&st.end<n){st.end=n+c-1;$('#end').value=st.end}changed()};
