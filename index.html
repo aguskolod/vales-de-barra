@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vales de barra</title>
+<meta name="claude:search" content="Generador simple de vales de barra numerados de 9,1 × 12,8 cm: frente fijo con la lista de tragos y bebidas sin marcar, y dorso blanco con una imagen a la que se le ajusta opacidad, tamaño, posición y rotación. Muestra la hoja en vivo con marcas de corte y descarga un PDF doble faz listo para imprimir y recortar. Parecido a un talonario de tickets o fichas de consumición.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1c0a0f;--pn:#2a1117;--ln:#4b2029;--ink:#f7eeea;--mu:#cdb2b7;--ac:#ff6a45;--in:#14070a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,Arial,sans-serif;overflow-x:clip}
+claude-header{display:flex;align-items:center;gap:12px;padding:14px max(16px,3vw);border-bottom:1px solid var(--ln)}
+h1{font:700 clamp(30px,4vw,44px)/1.05 "Barlow Condensed","Arial Narrow",sans-serif;margin:0;flex:1 1 auto}
+h2{font:700 22px/1.2 "Barlow Condensed","Arial Narrow",sans-serif;margin:0}
+.app{display:grid;grid-template-columns:minmax(290px,380px) minmax(0,1fr);gap:24px;max-width:1360px;margin:0 auto;padding:16px max(16px,2vw) 40px}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.pv{order:-1}}
+aside{display:grid;gap:12px;align-content:start}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:16px;display:grid;gap:12px}
+label{display:grid;gap:4px;font-size:14px;color:var(--mu)}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+input,select,button{font:inherit;font-size:16px;color:var(--ink)}
+input[type=number],select{width:100%;min-height:44px;background:var(--in);border:1px solid var(--ln);border-radius:8px;padding:8px 10px}
+input[type=range]{width:100%;height:32px;accent-color:var(--ac)}
+.lt{display:flex;justify-content:space-between;gap:8px}.lt b{color:var(--ink);font-weight:600}
+button{min-height:44px;border-radius:8px;border:1px solid var(--ln);background:var(--in);padding:8px 14px;cursor:pointer}
+button:hover{border-color:var(--mu)}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 auto}
+.pick{display:flex;align-items:center;justify-content:center;min-height:56px;border:1px dashed var(--mu);border-radius:10px;color:var(--ink);font-size:16px;cursor:pointer;text-align:center;padding:8px}
+.pick:hover{border-color:var(--ac)}.pick:focus-within{outline:3px solid var(--ac);outline-offset:2px}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.th{width:56px;height:56px;object-fit:contain;border-radius:6px;flex:none!important;background:repeating-conic-gradient(#555 0 25%,#888 0 50%) 0 0/12px 12px}
+.note{font-size:14px;color:var(--mu);margin:0}
+.pv{display:grid;gap:12px;align-content:start}
+@media(min-width:861px){.pv{position:sticky;top:12px;align-self:start}}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:flex;border:1px solid var(--ln);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:transparent;min-width:84px}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.pager{display:flex;align-items:center;gap:6px;margin-left:auto}
+.pager span{min-width:96px;text-align:center;font-variant-numeric:tabular-nums}
+#wrap{display:flex;justify-content:center;background:radial-gradient(ellipse at 50% 0%,#4a1520 0%,var(--bg) 70%);border-radius:14px;padding:clamp(12px,3vw,28px)}
+#cv{display:block;background:#fff;box-shadow:0 14px 40px rgba(0,0,0,.55);border-radius:2px}
+.stats{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline}
+.stats b{font:700 30px/1 "Barlow Condensed","Arial Narrow",sans-serif}
+.stats div{color:var(--mu);font-size:14px}
+.go{background:var(--ac);border-color:var(--ac);color:#1c0a0f;font-weight:600;font-size:18px;padding:10px 22px}
+.go:hover{border-color:#fff}.go:disabled{opacity:.6;cursor:wait}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<claude-header><h1>Vales de barra</h1></claude-header>
+
+<main class="app">
+  <aside>
+    <section class="card">
+      <h2>Vales</h2>
+      <div class="g2">
+        <label>Del Nº<input id="start" type="number" min="0" inputmode="numeric"></label>
+        <label>Al Nº<input id="end" type="number" min="0" inputmode="numeric"></label>
+      </div>
+      <label>Papel
+        <select id="paper">
+          <option value="a4">A4</option>
+          <option value="legal">Oficio</option>
+          <option value="letter">Carta</option>
+        </select>
+      </label>
+      <button id="nextBtn" type="button" class="hide"></button>
+      <p class="note">Cada vale mide 9,1 × 12,8 cm.</p>
+    </section>
+
+    <section class="card">
+      <h2>Dorso</h2>
+      <div class="row" style="align-items:center;flex-wrap:nowrap">
+        <img id="thumb" class="th hide" alt="">
+        <label class="pick"><span id="pickTxt">+ Elegir imagen</span>
+          <input id="file" class="vh" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+      </div>
+      <div id="ctl" style="display:grid;gap:10px">
+        <label><span class="lt">Opacidad <b id="o-op"></b></span><input id="op" type="range" min="5" max="100"></label>
+        <label><span class="lt">Tamaño <b id="o-size"></b></span><input id="size" type="range" min="10" max="250"></label>
+        <label><span class="lt">Posición horizontal <b id="o-x"></b></span><input id="x" type="range" min="0" max="100"></label>
+        <label><span class="lt">Posición vertical <b id="o-y"></b></span><input id="y" type="range" min="0" max="100"></label>
+        <label><span class="lt">Rotación <b id="o-rot"></b></span><input id="rot" type="range" min="-180" max="180"></label>
+        <div class="row">
+          <button id="center" type="button">Centrar</button>
+          <button id="fillV" type="button">Llenar el vale</button>
+          <button id="del" type="button">Quitar</button>
+        </div>
+      </div>
+      <p class="note" id="imsg"></p>
+    </section>
+  </aside>
+
+  <section class="pv">
+    <div class="bar">
+      <div class="seg" role="group" aria-label="Lado">
+        <button id="sF" type="button" class="on">Frente</button>
+        <button id="sB" type="button">Dorso</button>
+      </div>
+      <div class="pager">
+        <button id="prev" type="button" aria-label="Hoja anterior">‹</button>
+        <span id="pgLbl">Hoja 1 de 1</span>
+        <button id="next" type="button" aria-label="Hoja siguiente">›</button>
+      </div>
+    </div>
+    <div id="wrap"><canvas id="cv" aria-label="Vista previa de la hoja"></canvas></div>
+    <div class="stats" id="stats"></div>
+    <div class="bar">
+      <select id="mode" aria-label="Qué páginas incluir" style="width:auto;flex:1 1 220px;max-width:340px">
+        <option value="duplex">Frente y dorso (doble faz)</option>
+        <option value="fronts">Solo frentes</option>
+        <option value="backs">Solo dorsos</option>
+      </select>
+      <button id="pdf" type="button" class="go">Descargar PDF</button>
+    </div>
+    <p class="note" id="msg" role="status"></p>
+    <p class="note">Imprimí a escala 100 % (“Tamaño real”). Para doble faz elegí “girar por el borde largo”.</p>
+  </section>
+</main>
+
+<script>
+{
+const FONT='"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif',TFONT='Barlow,Arial,sans-serif';
+const PAPERS={a4:[210,297],letter:[215.9,279.4],legal:[215.9,355.6]};
+const VW=91,VH=128,MIN_M=6,GAP=3,DARK='#2b3533',INK='#141414';
+const SECS=[
+  ['TRAGOS / CON ALCOHOL',['Fernet con coca','Vodka con Speed','Gin con tónica','Gancia con Sprite','Campari con jugo de naranja','Vino tinto','Cerveza','Vino con pomelo']],
+  ['SIN ALCOHOL',['Sprite','Fanta','Coca-Cola','Coca Zero','Fanta Zero','Sprite Zero','Heineken lata','Gancia lata','Agua saborizada (Naranja / Limonada)','Agua']],
+  ['SIN TACC',['Cerveza','Gancia']]
+];
+const COLS=[['½','LITRO'],['1','LITRO']];
+const KEY='valesBarra.v2',IKEY='valesBarra.v2.img',NKEY='valesBarra.next';
+const DEF={start:1,end:40,paper:'a4',mode:'duplex',img:{op:100,size:80,x:50,y:50,rot:0}};
+const NOIMG='Fondo blanco, sin bordes. Si no ponés imagen, el dorso queda en blanco.';
+const $=s=>document.querySelector(s);
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+let st=structuredClone(DEF),src='',img=null,side='front',pg=0;
+try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');Object.assign(st,o);if(o.end==null&&o.count!=null)st.end=(+o.start|0)+(+o.count|0)-1;delete st.count;st.img=Object.assign(structuredClone(DEF.img),o.img||{})}catch(e){}
+try{src=localStorage.getItem(IKEY)||''}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const fmt=n=>String(n).padStart(6,'0');
+const count=()=>clamp(Math.floor((+st.end||0)-(+st.start||0)+1),0,5000);
+
+function layout(){
+  const [a,b]=PAPERS[st.paper]||PAPERS.a4;
+  const fit=(pw,ph)=>{const gx=Math.floor((pw-2*MIN_M+GAP)/(VW+GAP)),gy=Math.floor((ph-2*MIN_M+GAP)/(VH+GAP));return {pw,ph,gx,gy,K:gx*gy}};
+  const p=fit(a,b),l=fit(b,a),G=l.K>p.K?l:p;
+  G.gw=G.gx*VW+(G.gx-1)*GAP;G.gh=G.gy*VH+(G.gy-1)*GAP;G.ox=(G.pw-G.gw)/2;G.oy=(G.ph-G.gh)/2;
+  return G;
+}
+
+/* ---------- dibujo ---------- */
+function fitFont(c,t,wt,s,maxW,f=FONT){
+  c.font=`${wt} ${s}px ${f}`;const m=c.measureText(t).width;
+  if(m>maxW){s*=maxW/m;c.font=`${wt} ${s}px ${f}`}
+}
+function line(c,a,b,x,y){c.beginPath();c.moveTo(a,b);c.lineTo(x,y);c.stroke()}
+function drawFront(c,x,y,k,num){
+  const W=VW*k,H=VH*k,m=v=>v*k;
+  c.save();c.translate(x,y);
+  c.fillStyle='#fff';c.fillRect(0,0,W,H);
+  // franjas oscuras arriba (3,2 mm) y abajo (5,5 mm), de punta a punta, como en la foto
+  const tb=3.2,bb=5.5;
+  c.fillStyle=DARK;c.fillRect(0,0,W,m(tb));c.fillRect(0,H-m(bb),W,m(bb));
+  // marco de una sola línea fina entre las franjas
+  const fx=m(2.5),fy=m(tb+1.3),fw=W-2*fx,fh=H-m(bb+1.2)-fy;
+  c.strokeStyle=INK;c.lineWidth=m(.3);c.strokeRect(fx,fy,fw,fh);
+  const px=fx+m(2),pw=fw-m(4),py=fy+m(.5),pb=fy+fh-m(1.8);
+  // título y número
+  const th=m(6.6);
+  c.fillStyle=INK;c.textBaseline='alphabetic';
+  fitFont(c,'VALE DE BARRA',700,m(5.6),pw*.6,TFONT);c.textAlign='left';c.fillText('VALE DE BARRA',px,py+th*.8);
+  const ns='Nº '+num;fitFont(c,ns,700,m(5.6),pw*.38,TFONT);c.textAlign='right';c.fillText(ns,px+pw,py+th*.8);
+  // tabla
+  const top=py+th,units=SECS.reduce((a,[,it],i)=>a+(i?1:1.45)+it.length,0),rh=(pb-top)/units;
+  const cw=pw*.17,nw=pw-cw*2,bs=rh*.58,lw=m(.22);
+  let yy=top;c.textBaseline='middle';
+  SECS.forEach(([name,items],si)=>{
+    const hh=si?rh:rh*1.45;
+    c.fillStyle=DARK;c.fillRect(px,yy,pw,hh);
+    c.fillStyle='#fff';c.textAlign='left';fitFont(c,name,700,rh*.78,(si?pw:nw)-rh*.5);c.fillText(name,px+rh*.25,yy+hh*.53);
+    if(!si){
+      c.strokeStyle='rgba(255,255,255,.8)';c.lineWidth=lw;c.textAlign='center';
+      COLS.forEach(([a,b],ci)=>{const cx=px+nw+ci*cw;line(c,cx,yy,cx,yy+hh);
+        fitFont(c,a,700,rh*.62,cw*.9);c.fillText(a,cx+cw/2,yy+hh*.31);
+        fitFont(c,b,700,rh*.62,cw*.9);c.fillText(b,cx+cw/2,yy+hh*.71)});
+    }
+    yy+=hh;const y0=yy;
+    items.forEach(t=>{
+      c.fillStyle=INK;c.textAlign='left';
+      const i=t.indexOf('('),s=rh*.74,tx=px+rh*.25,ty=yy+rh*.55;
+      if(i>0){const a=t.slice(0,i).trimEnd(),b=t.slice(i);
+        c.font=`600 ${s}px ${FONT}`;c.fillText(a,tx,ty);const aw=c.measureText(a).width;
+        c.font=`500 ${s*.7}px ${FONT}`;c.fillText(b,tx+aw+s*.22,ty+s*.06);
+      }else{fitFont(c,t,600,s,nw-rh*.45);c.fillText(t,tx,ty)}
+      COLS.forEach((_,ci)=>{c.strokeStyle=INK;c.lineWidth=m(.28);c.strokeRect(px+nw+ci*cw+(cw-bs)/2,yy+(rh-bs)/2,bs,bs)});
+      yy+=rh;c.strokeStyle=INK;c.lineWidth=lw;line(c,px,yy,px+pw,yy);
+    });
+    c.strokeStyle=INK;c.lineWidth=lw;for(let ci=0;ci<2;ci++){const cx=px+nw+ci*cw;line(c,cx,y0,cx,yy)}
+  });
+  c.lineWidth=m(.4);c.strokeRect(px,top,pw,yy-top);
+  c.restore();
+}
+function drawBack(c,x,y,k){
+  const W=VW*k,H=VH*k,I=st.img;
+  c.save();c.translate(x,y);c.beginPath();c.rect(0,0,W,H);c.clip();
+  c.fillStyle='#fff';c.fillRect(0,0,W,H);
+  if(img){
+    const dw=W*clamp(+I.size,10,250)/100,dh=dw*img.naturalHeight/img.naturalWidth;
+    c.globalAlpha=clamp(+I.op,5,100)/100;
+    c.translate(W*I.x/100,H*I.y/100);c.rotate((+I.rot||0)*Math.PI/180);
+    c.drawImage(img,-dw/2,-dh/2,dw,dh);
+  }
+  c.restore();
+}
+function renderPage(c,k,p,sd){
+  const G=layout(),N=count();
+  c.fillStyle='#fff';c.fillRect(0,0,G.pw*k,G.ph*k);
+  for(let j=0;j<G.K;j++){
+    const i=p*G.K+j,col=j%G.gx,row=Math.floor(j/G.gx),x=(G.ox+col*(VW+GAP))*k,y=(G.oy+row*(VH+GAP))*k;
+    if(sd==='back')drawBack(c,x,y,k);
+    else if(i<N)drawFront(c,x,y,k,fmt((+st.start|0)+i));
+  }
+  if(sd==='back')return;
+  c.save();c.strokeStyle='#000';c.lineWidth=.2*k;
+  const x1=G.ox+G.gw,y1=G.oy+G.gh,ly=Math.min(5,G.oy-1.5),lx=Math.min(5,G.ox-1.5),xs=[],ys=[];
+  for(let i=0;i<G.gx;i++){const a=G.ox+i*(VW+GAP);xs.push(a,a+VW)}
+  for(let i=0;i<G.gy;i++){const a=G.oy+i*(VH+GAP);ys.push(a,a+VH)}
+  for(const x of xs){line(c,x*k,(G.oy-1-ly)*k,x*k,(G.oy-1)*k);line(c,x*k,(y1+1)*k,x*k,(y1+1+ly)*k)}
+  for(const y of ys){line(c,(G.ox-1-lx)*k,y*k,(G.ox-1)*k,y*k);line(c,(x1+1)*k,y*k,(x1+1+lx)*k,y*k)}
+  c.restore();
+}
+
+/* ---------- vista previa ---------- */
+const cv=$('#cv'),wrap=$('#wrap');let raf=0;
+const schedule=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)};
+function draw(){
+  const G=layout(),N=count(),P=Math.max(1,Math.ceil(N/G.K));pg=clamp(pg,0,P-1);
+  const cs=getComputedStyle(wrap),aw=Math.max(120,wrap.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight));
+  const ah=Math.max(300,innerHeight*(innerWidth>860?.72:.6)),sc=Math.min(aw/G.pw,ah/G.ph),dpr=Math.min(3,devicePixelRatio||1);
+  cv.style.width=G.pw*sc+'px';cv.style.height=G.ph*sc+'px';
+  cv.width=Math.round(G.pw*sc*dpr);cv.height=Math.round(G.ph*sc*dpr);
+  renderPage(cv.getContext('2d'),cv.width/G.pw,pg,side);
+  $('#pgLbl').textContent=`Hoja ${pg+1} de ${P}`;
+  $('#sF').classList.toggle('on',side==='front');$('#sB').classList.toggle('on',side==='back');
+  const s=+st.start|0;
+  $('#stats').innerHTML=`<span><b>${N}</b><div>vales</div></span><span><b>${N?P:0}</b><div>hoja${P===1?'':'s'} · ${G.K} por hoja</div></span><span><b>${N?fmt(s)+' → '+fmt(s+N-1):'—'}</b><div>numeración</div></span>`;
+  let nx=null;try{nx=localStorage.getItem(NKEY)}catch(e){}
+  const nb=$('#nextBtn');nb.classList.toggle('hide',nx===null||+nx===s);
+  if(nx!==null){nb.textContent=`Seguir desde el Nº ${fmt(+nx)}`;nb.dataset.n=nx}
+  const I=st.img;
+  [['op','%'],['size','%'],['x','%'],['y','%'],['rot','°']].forEach(([f,u])=>{$('#'+f).value=I[f];$('#o-'+f).textContent=I[f]+u});
+  $('#ctl').classList.toggle('hide',!img);$('#thumb').classList.toggle('hide',!src);
+  if(src&&$('#thumb').getAttribute('src')!==src)$('#thumb').src=src;
+  $('#pickTxt').textContent=src?'Cambiar imagen':'+ Elegir imagen';
+  if(!src&&!$('#imsg').textContent)$('#imsg').textContent=NOIMG;
+}
+new ResizeObserver(schedule).observe(wrap);
+
+/* ---------- controles ---------- */
+$('#start').value=st.start;$('#end').value=st.end;$('#paper').value=st.paper;$('#mode').value=st.mode;
+const changed=()=>{save();schedule()};
+$('#start').oninput=e=>{const n=+e.target.value||0,c=count();st.start=n;if(c>0&&st.end<n){st.end=n+c-1;$('#end').value=st.end}changed()};
+$('#end').oninput=e=>{st.end=+e.target.value||0;changed()};
+$('#paper').onchange=e=>{st.paper=e.target.value;pg=0;changed()};
+$('#mode').onchange=e=>{st.mode=e.target.value;save()};
+$('#nextBtn').onclick=e=>{const c=Math.max(1,count());st.start=+e.currentTarget.dataset.n||0;st.end=st.start+c-1;$('#start').value=st.start;$('#end').value=st.end;changed()};
+['op','size','x','y','rot'].forEach(f=>$('#'+f).oninput=e=>{st.img[f]=+e.target.value;side='back';changed()});
+$('#center').onclick=()=>{st.img.x=50;st.img.y=50;st.img.rot=0;side='back';changed()};
+$('#fillV').onclick=()=>{if(!img)return;const r=img.naturalWidth/img.naturalHeight;
+  st.img.size=Math.ceil(Math.max(100,(VH/VW)*r*100));st.img.x=50;st.img.y=50;st.img.rot=0;side='back';changed()};
+$('#del').onclick=()=>{src='';img=null;try{localStorage.removeItem(IKEY)}catch(e){}$('#imsg').textContent=NOIMG;changed()};
+function useSrc(s){return new Promise(r=>{if(!s){img=null;r();return}const im=new Image();im.onload=()=>{img=im;r()};im.onerror=()=>{img=null;r()};im.src=s})}
+$('#file').onchange=async e=>{
+  const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  const url=URL.createObjectURL(f),im=new Image();
+  const ok=await new Promise(r=>{im.onload=()=>r(true);im.onerror=()=>r(false);im.src=url});
+  if(!ok){URL.revokeObjectURL(url);$('#imsg').textContent='No se pudo leer esa imagen. Probá con un PNG o JPG.';return}
+  const r=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(im.naturalWidth*r));c.height=Math.max(1,Math.round(im.naturalHeight*r));
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);
+  src=f.type==='image/jpeg'?c.toDataURL('image/jpeg',.92):c.toDataURL('image/png');
+  let saved=true;try{localStorage.setItem(IKEY,src)}catch(_){saved=false}
+  $('#imsg').textContent=saved?'':'La imagen es muy pesada para guardarla en el navegador: se usa ahora, pero la próxima vez vas a tener que subirla de nuevo.';
+  await useSrc(src);side='back';changed();
+};
+$('#sF').onclick=()=>{side='front';schedule()};
+$('#sB').onclick=()=>{side='back';schedule()};
+$('#prev').onclick=()=>{pg--;schedule()};
+$('#next').onclick=()=>{pg++;schedule()};
+
+/* ---------- PDF ---------- */
+async function pageImage(cnv){
+  if('CompressionStream' in window){
+    const d=cnv.getContext('2d').getImageData(0,0,cnv.width,cnv.height).data,n=cnv.width*cnv.height,rgb=new Uint8Array(n*3);
+    for(let i=0,j=0;i<n;i++,j+=4){rgb[i*3]=d[j];rgb[i*3+1]=d[j+1];rgb[i*3+2]=d[j+2]}
+    const s=new Blob([rgb]).stream().pipeThrough(new CompressionStream('deflate'));
+    return {bytes:new Uint8Array(await new Response(s).arrayBuffer()),filter:'FlateDecode'};
+  }
+  const b=await new Promise(r=>cnv.toBlob(r,'image/jpeg',.95));
+  return {bytes:new Uint8Array(await b.arrayBuffer()),filter:'DCTDecode'};
+}
+function makePDF(imgs,wMM,hMM,W,H){
+  const te=new TextEncoder(),parts=[],off=[];let len=0;
+  const push=x=>{const b=typeof x==='string'?te.encode(x):x;parts.push(b);len+=b.length};
+  const obj=(n,body,stream)=>{off[n]=len;push(`${n} 0 obj\n${body}\n`);if(stream){push('stream\n');push(stream);push('\nendstream\n')}push('endobj\n')};
+  const wp=(wMM*72/25.4).toFixed(2),hp=(hMM*72/25.4).toFixed(2),n=imgs.length;
+  push('%PDF-1.4\n');push(new Uint8Array([37,226,227,207,211,10]));
+  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2,`<< /Type /Pages /Kids [${imgs.map((_,i)=>`${3+i*3} 0 R`).join(' ')}] /Count ${n} >>`);
+  imgs.forEach((im,i)=>{
+    const p=3+i*3,cs=te.encode(`q ${wp} 0 0 ${hp} 0 0 cm /Im0 Do Q`);
+    obj(p,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${wp} ${hp}] /Resources << /XObject << /Im0 ${p+2} 0 R >> >> /Contents ${p+1} 0 R >>`);
+    obj(p+1,`<< /Length ${cs.length} >>`,cs);
+    obj(p+2,`<< /Type /XObject /Subtype /Image /Width ${W} /Height ${H} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /${im.filter} /Length ${im.bytes.length} >>`,im.bytes);
+  });
+  const total=3+n*3,xo=len;let x=`xref\n0 ${total}\n0000000000 65535 f \n`;
+  for(let i=1;i<total;i++)x+=String(off[i]).padStart(10,'0')+' 00000 n \n';
+  push(x+`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xo}\n%%EOF\n`);
+  return new Blob(parts,{type:'application/pdf'});
+}
+let dl=null,dlTried=false;
+const dlP=window.claude?.use?Promise.resolve(window.claude.use('downloads')).then(d=>{dl=d;dlTried=true;return d}).catch(()=>{dlTried=true;return null}):null;
+async function offer(blob,name){
+  let d=dl;
+  if(!d&&dlP&&!dlTried)d=await Promise.race([dlP,new Promise(r=>setTimeout(()=>r(null),6000))]);
+  if(d){await d.save({filename:name,data:blob});return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+}
+const msg=t=>{$('#msg').textContent=t};
+$('#pdf').onclick=async e=>{
+  const btn=e.currentTarget,G=layout(),N=count();
+  if(!N){msg('Revisá la numeración: el “Al Nº” tiene que ser mayor o igual al “Del Nº”.');return}
+  const P=Math.ceil(N/G.K),mode=st.mode,sides=mode==='duplex'?['front','back']:mode==='backs'?['back']:['front'];
+  btn.disabled=true;
+  try{await Promise.all(['700','600','500'].map(w=>document.fonts.load(`${w} 20px "Barlow Semi Condensed"`)).concat(document.fonts.load('700 20px Barlow')))}catch(_){}
+  try{
+    const k=300/25.4,W=Math.round(G.pw*k),H=Math.round(G.ph*k),cnv=document.createElement('canvas');cnv.width=W;cnv.height=H;
+    const c=cnv.getContext('2d',{willReadFrequently:true}),imgs=[],tot=P*sides.length;let done=0;
+    for(let p=0;p<P;p++)for(const sd of sides){
+      msg(`Preparando página ${++done} de ${tot}…`);await new Promise(r=>setTimeout(r,0));
+      renderPage(c,W/G.pw,p,sd);imgs.push(await pageImage(cnv));
+    }
+    msg('Armando el PDF…');
+    const s=+st.start|0,last=s+N-1,suf=mode==='duplex'?'-doble-faz':mode==='backs'?'-dorsos':'-frentes';
+    await offer(makePDF(imgs,G.pw,G.ph,W,H),`vales-barra-${fmt(s)}-${fmt(last)}${suf}.pdf`);
+    if(mode!=='backs')try{localStorage.setItem(NKEY,String(last+1))}catch(_){}
+    msg(`Listo: ${N} vales en ${P} hoja${P===1?'':'s'}. La próxima tanda puede seguir en el Nº ${fmt(last+1)}.`);
+    schedule();
+  }catch(err){
+    const c=err&&err.code;
+    msg(c==='declined'?'Descarga cancelada.':c==='rate_limited'?'Ya hay una descarga esperando confirmación.':c==='host_unavailable'?'Esta app no puede guardar archivos: abrí la página en un navegador o una computadora.':'No se pudo descargar el PDF'+(err&&err.message?': '+err.message:'.'));
+  }finally{btn.disabled=false}
+};
+
+useSrc(src).then(schedule);draw();
+Promise.all(['700','600','500'].map(w=>document.fonts.load(`${w} 20px "Barlow Semi Condensed"`)).concat(document.fonts.load('700 20px Barlow'))).then(schedule).catch(()=>{});
+}
+</script>
+</body>
+</html>
